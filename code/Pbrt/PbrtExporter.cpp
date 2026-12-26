@@ -162,7 +162,9 @@ PbrtExporter::PbrtExporter(
 }
 
 // Destructor
-PbrtExporter::~PbrtExporter() = default;
+PbrtExporter::~PbrtExporter() {
+    // Empty
+}
 
 void PbrtExporter::WriteMetaData() {
     mOutput << "#############################\n";

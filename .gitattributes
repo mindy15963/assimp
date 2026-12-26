@@ -20,3 +20,6 @@ Readme.md text eol=lf
 /.coveralls*	export-ignore
 appveyor.yml	export-ignore
 
+
+# Store files in ordinary Git without LFS filters.
+* -filter

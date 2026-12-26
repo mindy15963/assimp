@@ -260,7 +260,7 @@ public:
         VEC4,
         MAT2,
         MAT3,
-        MAT4
+        MAT4 
     };
 
     inline static Value FromString(const char *str) {
@@ -288,8 +288,8 @@ private:
     };
 
     template <int N>
-    struct data {
-        static const Info infos[NUM_VALUES];
+    struct data { 
+        static const Info infos[NUM_VALUES]; 
     };
 };
 
@@ -297,11 +297,11 @@ private:
 template <int N>
 const AttribType::Info AttribType::data<N>::infos[AttribType::NUM_VALUES] = {
     { "SCALAR", 1 },
-    { "VEC2", 2 },
-    { "VEC3", 3 },
-    { "VEC4", 4 },
-    { "MAT2", 4 },
-    { "MAT3", 9 },
+    { "VEC2", 2 }, 
+    { "VEC3", 3 }, 
+    { "VEC4", 4 }, 
+    { "MAT2", 4 }, 
+    { "MAT3", 9 }, 
     { "MAT4", 16 }
 };
 
@@ -314,7 +314,7 @@ struct Object {
     virtual bool IsSpecial() const { return false; }
 
     Object() = default;
-    virtual ~Object() = default;
+    virtual ~Object() {}
 
     //! Maps special IDs to another ID, where needed. Subclasses may override it (statically)
     static const char *TranslateId(Asset & /*r*/, const char *id) { return id; }
@@ -374,7 +374,7 @@ struct Accessor : public Object {
         }
 
         inline bool IsValid() const {
-            return data != nullptr;
+            return data != 0;
         }
     };
 
@@ -629,7 +629,9 @@ struct Mesh : public Object {
         SExtension(const EType pType) :
                 Type(pType) {}
 
-        virtual ~SExtension() = default;
+        virtual ~SExtension() {
+            // empty
+        }
     };
 
 #ifdef ASSIMP_IMPORTER_GLTF_USE_OPEN3DGC
@@ -655,14 +657,16 @@ struct Mesh : public Object {
             // empty
         }
 
-        virtual ~SCompression_Open3DGC() = default;
+        virtual ~SCompression_Open3DGC() {
+            // empty
+        }
     };
 #endif
 
     std::vector<Primitive> primitives;
     std::list<SExtension *> Extension; ///< List of extensions used in mesh.
 
-    Mesh() = default;
+    Mesh() {}
 
     /// Destructor.
     ~Mesh() {
@@ -702,12 +706,12 @@ struct Node : public Object {
 
     Ref<Node> parent; //!< This is not part of the glTF specification. Used as a helper.
 
-    Node() = default;
+    Node() {}
     void Read(Value &obj, Asset &r);
 };
 
 struct Program : public Object {
-    Program() = default;
+    Program() {}
     void Read(Value &obj, Asset &r);
 };
 
@@ -826,7 +830,7 @@ struct Animation : public Object {
 //! Base class for LazyDict that acts as an interface
 class LazyDictBase {
 public:
-    virtual ~LazyDictBase() = default;
+    virtual ~LazyDictBase() {}
 
     virtual void AttachToDocument(Document &doc) = 0;
     virtual void DetachFromDocument() = 0;
@@ -869,7 +873,7 @@ class LazyDict : public LazyDictBase {
     Ref<T> Add(T *obj);
 
 public:
-    LazyDict(Asset &asset, const char *dictId, const char *extId = nullptr);
+    LazyDict(Asset &asset, const char *dictId, const char *extId = 0);
     ~LazyDict();
 
     Ref<T> Get(const char *id);
@@ -899,10 +903,8 @@ struct AssetMetadata {
     void Read(Document &doc);
 
     AssetMetadata() :
-            premultipliedAlpha(false) {
+            premultipliedAlpha(false), version() {
     }
-
-    operator bool() const { return version.size() && version[0] == '1'; }
 };
 
 //
@@ -966,17 +968,17 @@ public:
     Ref<Scene> scene;
 
 public:
-    Asset(IOSystem *io = nullptr) :
-            mIOSystem(io),
-            asset(),
-            accessors(*this, "accessors"),
-            animations(*this, "animations"),
-            buffers(*this, "buffers"),
-            bufferViews(*this, "bufferViews"),
-            cameras(*this, "cameras"),
-            images(*this, "images"),
-            materials(*this, "materials"),
-            meshes(*this, "meshes"),
+    Asset(IOSystem *io = 0) :
+            mIOSystem(io), 
+            asset(), 
+            accessors(*this, "accessors"), 
+            animations(*this, "animations"), 
+            buffers(*this, "buffers"), 
+            bufferViews(*this, "bufferViews"), 
+            cameras(*this, "cameras"), 
+            images(*this, "images"), 
+            materials(*this, "materials"), 
+            meshes(*this, "meshes"), 
             nodes(*this, "nodes"),
             samplers(*this, "samplers"),
             scenes(*this, "scenes"),

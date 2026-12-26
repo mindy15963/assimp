@@ -52,14 +52,22 @@ class X3DExporter {
     struct SAttribute {
         const std::string Name;
         const std::string Value;
-        SAttribute() = default;
+        SAttribute() :
+                Name(),
+                Value() {
+            // empty
+        }
         SAttribute(const std::string &name, const std::string &value) :
                 Name(name),
                 Value(value) {
             // empty
         }
 
-        SAttribute(SAttribute &&rhs) AI_NO_EXCEPT = default;
+        SAttribute(SAttribute &&rhs) AI_NO_EXCEPT :
+                Name(rhs.Name),
+                Value(rhs.Value) {
+            // empty
+        }
     };
 
     /***********************************************/
@@ -233,7 +241,7 @@ public:
 
     /// \fn ~X3DExporter()
     /// Default destructor.
-    ~X3DExporter() = default;
+    ~X3DExporter() {}
 
 }; // class X3DExporter
 

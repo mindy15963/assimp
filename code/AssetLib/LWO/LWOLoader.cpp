@@ -100,7 +100,9 @@ LWOImporter::LWOImporter() :
 
 // ------------------------------------------------------------------------------------------------
 // Destructor, private as well
-LWOImporter::~LWOImporter() = default;
+LWOImporter::~LWOImporter() {
+    // empty
+}
 
 // ------------------------------------------------------------------------------------------------
 // Returns whether the class can handle the format of the given file.
@@ -135,7 +137,7 @@ void LWOImporter::InternReadFile(const std::string &pFile,
     std::unique_ptr<IOStream> file(pIOHandler->Open(pFile, "rb"));
 
     // Check whether we can read from the file
-    if (file == nullptr) {
+    if (file.get() == nullptr) {
         throw DeadlyImportError("Failed to open LWO file ", pFile, ".");
     }
 
@@ -215,7 +217,7 @@ void LWOImporter::InternReadFile(const std::string &pFile,
         } else {
             mIsLWO2 = true;
         }
-
+        
         LoadLWO2File();
 
         // The newer lightwave format allows the user to configure the
@@ -285,7 +287,7 @@ void LWOImporter::InternReadFile(const std::string &pFile,
             if (UINT_MAX == iDefaultSurface) {
                 pSorted.erase(pSorted.end() - 1);
             }
-            for (unsigned int j = 0; j < mSurfaces->size(); ++j) {
+            for (unsigned int p = 0, j = 0; j < mSurfaces->size(); ++j) {
                 SortedRep &sorted = pSorted[j];
                 if (sorted.empty())
                     continue;
@@ -423,6 +425,7 @@ void LWOImporter::InternReadFile(const std::string &pFile,
                 } else {
                     ASSIMP_LOG_VERBOSE_DEBUG("LWO2: No need to compute normals, they're already there");
                 }
+                ++p;
             }
         }
 
@@ -1095,7 +1098,7 @@ void LWOImporter::LoadLWO2VertexMap(unsigned int length, bool perPoly) {
 void LWOImporter::LoadLWO2Clip(unsigned int length) {
     AI_LWO_VALIDATE_CHUNK_LENGTH(length, CLIP, 10);
 
-    mClips.emplace_back();
+    mClips.push_back(LWO::Clip());
     LWO::Clip &clip = mClips.back();
 
     // first - get the index of the clip
@@ -1165,7 +1168,7 @@ void LWOImporter::LoadLWO2Clip(unsigned int length) {
 void LWOImporter::LoadLWO3Clip(unsigned int length) {
     AI_LWO_VALIDATE_CHUNK_LENGTH(length, CLIP, 12);
 
-    mClips.emplace_back();
+    mClips.push_back(LWO::Clip());
     LWO::Clip &clip = mClips.back();
 
     // first - get the index of the clip
@@ -1238,7 +1241,7 @@ void LWOImporter::LoadLWO2Envelope(unsigned int length) {
     LE_NCONST uint8_t *const end = mFileBuffer + length;
     AI_LWO_VALIDATE_CHUNK_LENGTH(length, ENVL, 4);
 
-    mEnvelopes.emplace_back();
+    mEnvelopes.push_back(LWO::Envelope());
     LWO::Envelope &envelope = mEnvelopes.back();
 
     // Get the index of the envelope
@@ -1290,7 +1293,7 @@ void LWOImporter::LoadLWO2Envelope(unsigned int length) {
             case AI_LWO_KEY: {
                 AI_LWO_VALIDATE_CHUNK_LENGTH(head.length, KEY, 8);
 
-                envelope.keys.emplace_back();
+                envelope.keys.push_back(LWO::Key());
                 LWO::Key &key = envelope.keys.back();
 
                 key.time = GetF4();
@@ -1346,7 +1349,7 @@ void LWOImporter::LoadLWO3Envelope(unsigned int length) {
     LE_NCONST uint8_t *const end = mFileBuffer + length;
     AI_LWO_VALIDATE_CHUNK_LENGTH(length, ENVL, 4);
 
-    mEnvelopes.emplace_back();
+    mEnvelopes.push_back(LWO::Envelope());
     LWO::Envelope &envelope = mEnvelopes.back();
 
     // Get the index of the envelope
@@ -1388,7 +1391,7 @@ void LWOImporter::LoadLWO3Envelope(unsigned int length) {
             case AI_LWO_KEY: {
                 AI_LWO_VALIDATE_CHUNK_LENGTH(head.length, KEY, 10);
 
-                envelope.keys.emplace_back();
+                envelope.keys.push_back(LWO::Key());
                 LWO::Key &key = envelope.keys.back();
 
                 key.time = GetF4();
@@ -1538,7 +1541,6 @@ void LWOImporter::LoadLWO2File() {
                     break;
                 }
                 // --- intentionally no break here
-                // fallthrough
             case AI_LWO_VMAP: {
                 if (skip)
                     break;

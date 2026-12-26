@@ -124,7 +124,7 @@ struct ID : ElemBase {
 // -------------------------------------------------------------------------------
 struct ListBase : ElemBase {
     std::shared_ptr<ElemBase> first;
-    std::weak_ptr<ElemBase> last;
+    std::shared_ptr<ElemBase> last;
 };
 
 // -------------------------------------------------------------------------------
@@ -182,7 +182,7 @@ struct MVert : ElemBase {
     int bweight;
 
     MVert() :
-            flag(0), mat_nr(0), bweight(0) {}
+            ElemBase(), flag(0), mat_nr(0), bweight(0) {}
 };
 
 // -------------------------------------------------------------------------------
@@ -417,6 +417,7 @@ struct CustomDataLayer : ElemBase {
     std::shared_ptr<ElemBase> data; // must be converted to real type according type member
 
     CustomDataLayer() :
+            ElemBase(),
             type(0),
             offset(0),
             flag(0),
@@ -641,21 +642,14 @@ struct ModifierData : ElemBase {
     };
 
     std::shared_ptr<ElemBase> next WARN;
-    std::weak_ptr<ElemBase> prev WARN;
+    std::shared_ptr<ElemBase> prev WARN;
 
     int type, mode;
     char name[32];
 };
 
-
-// ------------------------------------------------------------------------------------------------
-struct SharedModifierData : ElemBase {
-    ModifierData modifier;
-};
-
-
 // -------------------------------------------------------------------------------
-struct SubsurfModifierData : SharedModifierData {
+struct SubsurfModifierData : ElemBase {
 
     enum Type {
 
@@ -668,6 +662,7 @@ struct SubsurfModifierData : SharedModifierData {
         FLAGS_SubsurfUV = 1 << 3
     };
 
+    ModifierData modifier FAIL;
     short subdivType WARN;
     short levels FAIL;
     short renderLevels;
@@ -675,7 +670,7 @@ struct SubsurfModifierData : SharedModifierData {
 };
 
 // -------------------------------------------------------------------------------
-struct MirrorModifierData : SharedModifierData {
+struct MirrorModifierData : ElemBase {
 
     enum Flags {
         Flags_CLIPPING = 1 << 0,
@@ -687,9 +682,11 @@ struct MirrorModifierData : SharedModifierData {
         Flags_VGROUP = 1 << 6
     };
 
+    ModifierData modifier FAIL;
+
     short axis, flag;
     float tolerance;
-    std::weak_ptr<Object> mirror_ob;
+    std::shared_ptr<Object> mirror_ob;
 };
 
 // -------------------------------------------------------------------------------
@@ -728,7 +725,7 @@ struct Object : ElemBase {
     ListBase modifiers;
 
     Object() :
-            type(Type_EMPTY), parent(nullptr) {
+            ElemBase(), type(Type_EMPTY), parent(nullptr), track(), proxy(), proxy_from(), data() {
         // empty
     }
 };
@@ -740,7 +737,8 @@ struct Base : ElemBase {
     std::shared_ptr<Object> object WARN;
 
     Base() :
-            prev(nullptr) {
+            ElemBase(), prev(nullptr), next(), object() {
+        // empty
         // empty
     }
 };
@@ -756,7 +754,10 @@ struct Scene : ElemBase {
 
     ListBase base;
 
-    Scene() = default;
+    Scene() :
+            ElemBase(), camera(), world(), basact(), master_collection() {
+        // empty
+    }
 };
 
 // -------------------------------------------------------------------------------
@@ -786,7 +787,10 @@ struct Image : ElemBase {
 
     short gen_x, gen_y, gen_type;
 
-    Image() = default;
+    Image() :
+            ElemBase() {
+        // empty
+    }
 };
 
 // -------------------------------------------------------------------------------
@@ -876,7 +880,7 @@ struct Tex : ElemBase {
     //char use_nodes;
 
     Tex() :
-            imaflag(ImageFlags_INTERPOL), type(Type_CLOUDS) {
+            ElemBase(), imaflag(ImageFlags_INTERPOL), type(Type_CLOUDS), ima() {
         // empty
     }
 };
@@ -968,7 +972,10 @@ struct MTex : ElemBase {
     //float shadowfac;
     //float zenupfac, zendownfac, blendfac;
 
-    MTex() = default;
+    MTex() :
+            ElemBase() {
+        // empty
+    }
 };
 
 } // namespace Blender
